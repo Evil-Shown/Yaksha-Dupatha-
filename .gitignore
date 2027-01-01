@@ -1,0 +1,11 @@
+# Installed dependencies are restored from the lockfile.
+node_modules/
+
+# Local editor and operating system files.
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# npm diagnostic logs.
+npm-debug.log*

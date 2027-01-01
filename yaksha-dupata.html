@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Yaksha Dupata · The Four Oaths</title>
+<style>
+*{box-sizing:border-box;margin:0;user-select:none}
+[hidden]{display:none!important}
+body{background:#060b12;color:#fdf1d6;font:16px Georgia,serif;overflow:hidden}
+#view canvas{display:block}
+#hud,#hud>*{position:fixed;pointer-events:none;text-shadow:0 2px 6px #000}
+#hud{inset:0;background:radial-gradient(ellipse,transparent 58%,#0209148c)}
+.cap{font:700 11px system-ui;letter-spacing:3px;text-transform:uppercase;color:#f4c675}
+#objective{left:24px;top:22px;padding:14px 26px 16px 18px;border-left:3px solid #e9b35c;background:linear-gradient(90deg,#0b1018d0,transparent)}
+#objective h2{font-weight:400;font-size:23px;margin-top:6px}
+#vitals{right:24px;top:24px;width:240px;text-align:right}
+.bar{height:11px;background:#000a;border:1px solid #ffffff30;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:100%;transition:width .12s}
+#hp{background:linear-gradient(90deg,#8e1b14,#f0543c)}
+.thin{height:6px}#sp{background:linear-gradient(90deg,#3d7c3a,#a8e069)}
+#status{display:block;margin-top:9px;font:700 13px system-ui;color:#ffd58a}
+#radar{left:24px;bottom:24px;width:180px;height:180px;border-radius:50%;border:3px solid #e9b35c99;box-shadow:0 6px 30px #000c}
+#marker{transform:translate(-50%,-100%);text-align:center;font:700 12px system-ui}
+#marker:after{content:'';display:block;width:12px;height:12px;margin:4px auto 0;background:#ffc94a;transform:rotate(45deg);border:2px solid #2a1c05}
+#marker.enemy:after{background:#ff5b4d}
+#talk{left:50%;bottom:34px;transform:translateX(-50%);width:min(620px,56vw);padding:14px 24px;text-align:center;background:#080c14d9;border:1px solid #e9b35c55;border-radius:10px}
+#line{font-size:19px;line-height:1.5;margin-top:5px;min-height:1.5em}
+#prompt{left:50%;top:66%;transform:translateX(-50%);font:600 15px system-ui;white-space:nowrap}
+#prompt:not(:empty){padding:11px 20px 13px;background:#080c14e0;border:1px solid #e9b35c77;border-radius:8px;overflow:hidden}
+#prompt b{display:inline-block;width:25px;height:25px;line-height:25px;margin-right:9px;text-align:center;border-radius:5px;background:#f4c675;color:#201604;text-shadow:none}
+#prompt i{position:absolute;left:0;bottom:0;height:4px;background:#f4c675}
+#banner{left:0;right:0;top:24%;text-align:center;font-size:clamp(26px,3.6vw,48px);letter-spacing:2px;opacity:0;transition:opacity .6s}
+#banner.on{opacity:1}
+#boss{left:50%;top:26px;transform:translateX(-50%);width:min(520px,44vw);text-align:center}
+#bossHp{background:linear-gradient(90deg,#4a1c86,#b06bff)}
+#hurt{inset:0;opacity:0;box-shadow:inset 0 0 160px 40px #b3120a}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#050912d4;padding:30px}
+#menu.title{align-items:flex-start;text-align:left;padding-left:8vw;background:linear-gradient(90deg,#040810f2 10%,#040810a0 40%,transparent 70%)}
+#menu h1{font-weight:400;font-size:clamp(44px,7vw,108px);line-height:.95;margin:16px 0 22px;background:linear-gradient(#fff6dc,#d99a3e);-webkit-background-clip:text;color:transparent}
+#menu p{max-width:520px;font-size:19px;line-height:1.6;margin-bottom:26px}
+button{display:block;min-width:280px;margin:6px 0;padding:15px 28px;cursor:pointer;font:700 13px system-ui;letter-spacing:2px;text-transform:uppercase;color:#fdf1d6;background:#ffffff0d;border:1px solid #e9b35c88;border-radius:6px;transition:.15s}
+button:hover{background:#f4c675;color:#201604;transform:translateX(5px)}
+#keys{position:fixed;right:28px;bottom:24px;font:13px/2 system-ui;color:#ffffffc0;text-align:right}
+kbd{display:inline-block;padding:0 8px;margin-left:8px;border:1px solid #ffffff55;border-radius:4px;font:700 11px/19px system-ui}
+#radar{width:min(17vw,25vh,164px);height:min(17vw,25vh,164px)}
+#talk{bottom:4%;border-radius:4px;background:linear-gradient(90deg,#07111bc9,#07111bf5,#07111bc9)}
+@media(max-height:650px){#talk{padding:7px 12px}#line{font-size:15px;line-height:1.32}#prompt{top:59%;font-size:13px}#objective{padding:8px 14px}#goal{font-size:19px}}
+#filmTitle,#skipFilm{display:none}
+#hud.cinema{box-shadow:inset 0 8vh #040607,inset 0 -8vh #040607}
+#hud.cinema>*{display:none}
+#hud.cinema #talk{display:block;bottom:10%;width:min(700px,80vw);background:#0009;border:0}
+#hud.cinema #filmTitle,#hud.cinema #skipFilm{display:block;color:#e6c68f;top:2.5vh;left:4vw;font:600 clamp(10px,1.3vw,15px) system-ui;letter-spacing:.16em;text-transform:uppercase}
+#hud.cinema #skipFilm{left:auto;right:4vw;color:#eee}
+#boss{top:15%;width:min(360px,42vw)}
+#menu:has(#chart){overflow:auto;justify-content:safe center;padding:10px;background:#04151bf5}
+#menu:has(#chart) h1{font-size:32px;margin:4px}
+#menu:has(#chart) p{font:14px system-ui;margin:5px}
+#menu:has(#chart) button{font-size:12px;padding:10px;margin:4px}
+#chart{flex:none;border-radius:10px;margin:8px}
+#menu:has(#chart) #keys{display:none}
+</style>
+<div id="view"></div>
+<div id="hud" hidden><div id="filmTitle"></div><div id="skipFilm">Space &middot; Skip</div>
+  <div id="hurt"></div>
+  <div id="objective"><div class="cap" id="chapter"></div><h2 id="goal"></h2></div>
+  <div id="vitals"><div class="cap">Vitality</div><div class="bar"><i id="hp"></i></div><div class="bar thin"><i id="sp"></i></div><span id="status"></span></div>
+  <div id="boss" hidden><div class="cap">The Hollow One</div><div class="bar"><i id="bossHp"></i></div></div>
+  <canvas id="radar" width="360" height="360"></canvas>
+  <div id="marker"><span></span></div>
+  <div id="banner"></div>
+  <div id="prompt"></div>
+  <div id="talk" hidden><div class="cap" id="who"></div><div id="line"></div></div>
+</div>
+<div id="fade"></div>
+<div id="menu" class="title">
+  <div class="cap">The island of four oaths</div>
+  <h1 id="menuTitle">Yaksha<br>Dupata</h1>
+  <p id="menuText">Waking the island…</p>
+  <div id="buttons"></div>
+  <div id="keys">Move<kbd>W A S D</kbd><br>Look<kbd>Mouse</kbd><br>First / third person<kbd>C</kbd><br>Sprint<kbd>Shift</kbd><br>Strike (3-hit combo)<kbd>Left click / F</kbd><br>Block<kbd>Right click</kbd><br>Dodge<kbd>Space</kbd><br>Spin attack<kbd>Q</kbd><br>Interact (hold)<kbd>E</kbd><br>Island journal<kbd>Tab</kbd><br>Explore<kbd>R</kbd><br>Sound effects<kbd>M</kbd><br>Pause<kbd>Esc</kbd></div>
+</div>
+<script src="dist/assets.js"></script>
+<script src="dist/game.js"></script>
+</html>
